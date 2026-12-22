@@ -229,7 +229,7 @@ export default function SectorStatsPage() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              Mostramos solo sectores con al menos {MIN_RESPONSES_THRESHOLD} respuestas.
+              Los promedios incluyen todas las respuestas con sector declarado. La tabla principal muestra grupos con al menos {MIN_RESPONSES_THRESHOLD} respuestas; las muestras pequeñas se muestran aparte.
             </p>
           </div>
         )}
@@ -282,11 +282,11 @@ export default function SectorStatsPage() {
           </div>
         )}
 
-        {!isLoading && <BelowThresholdTable label="Sector" rows={belowStats} />}
+        {!isLoading && !error && <BelowThresholdTable label="Sector" rows={belowStats} hasSufficientGroups={tableStats.length > 0} />}
 
-        {!isLoading && tableStats.length === 0 && !error && (
+        {!isLoading && stats.length === 0 && !error && (
           <div className="p-8 text-center text-muted-foreground text-sm border border-border rounded-sm">
-            Todavía no hay sectores con al menos {MIN_RESPONSES_THRESHOLD} respuestas en este período.
+            Todavía no hay respuestas con sector declarado en este período.
           </div>
         )}
       </main>

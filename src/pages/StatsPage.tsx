@@ -350,7 +350,7 @@ export default function StatsPage() {
           </div>
         )}
 
-        {!isLoading && <BelowThresholdTable label="País" rows={belowStats} />}
+        {!isLoading && !error && <BelowThresholdTable label="País" rows={belowStats} hasSufficientGroups={tableStats.length > 0} />}
       </main>
       <SiteFooter />
     </div>

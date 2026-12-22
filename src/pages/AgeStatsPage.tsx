@@ -235,7 +235,7 @@ export default function AgeStatsPage() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              Mostramos solo rangos con al menos {MIN_RESPONSES_THRESHOLD} respuestas.
+              Los promedios incluyen todas las respuestas con edad declarada. La tabla principal muestra grupos con al menos {MIN_RESPONSES_THRESHOLD} respuestas; las muestras pequeñas se muestran aparte.
             </p>
           </div>
         )}
@@ -288,11 +288,11 @@ export default function AgeStatsPage() {
           </div>
         )}
 
-        {!isLoading && <BelowThresholdTable label="Edad" rows={belowStats} />}
+        {!isLoading && !error && <BelowThresholdTable label="Edad" rows={belowStats} hasSufficientGroups={tableStats.length > 0} />}
 
-        {!isLoading && tableStats.length === 0 && !error && (
+        {!isLoading && stats.length === 0 && !error && (
           <div className="p-8 text-center text-muted-foreground text-sm border border-border rounded-sm">
-            Todavía no hay rangos etarios con al menos {MIN_RESPONSES_THRESHOLD} respuestas en este período.
+            Todavía no hay respuestas con edad declarada en este período.
           </div>
         )}
       </main>
