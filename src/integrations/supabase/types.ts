@@ -23,6 +23,7 @@ export type Database = {
           period: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age_range: string
           avg_value?: number | null
@@ -50,6 +51,7 @@ export type Database = {
           period: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avg_value?: number | null
           count?: number
@@ -75,18 +77,19 @@ export type Database = {
           id: string
           ip_address: string | null
           link_url: string | null
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           resend_email_id: string
           to_email: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
           id?: string
           ip_address?: string | null
           link_url?: string | null
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           resend_email_id: string
           to_email?: string | null
           user_agent?: string | null
@@ -97,7 +100,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           link_url?: string | null
-          raw_payload?: Json
+          raw_payload?: NonNullable<Json>
           resend_email_id?: string
           to_email?: string | null
           user_agent?: string | null
@@ -119,6 +122,7 @@ export type Database = {
           subject: string
           to_email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_type: string
@@ -187,6 +191,7 @@ export type Database = {
           utm_source: string | null
           utm_term: string | null
         }
+        ComputedFields: never
         Insert: {
           age_range?: string | null
           comment?: string | null
@@ -256,6 +261,7 @@ export type Database = {
           sector: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avg_value?: number | null
           count?: number
@@ -279,9 +285,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      count_pending_legacy_notifications: { Args: never; Returns: number }
+      count_pending_legacy_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_global_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avg_desarrollo: number
           avg_dinero: number
@@ -290,7 +299,10 @@ export type Database = {
           total: number
         }[]
       }
-      get_measurement_count: { Args: never; Returns: number }
+      get_measurement_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_pending_demographics_backfill: {
         Args: { batch_limit?: number }
         Returns: {
@@ -316,7 +328,7 @@ export type Database = {
         }[]
       }
       get_public_comments: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           age_range: string
           comment: string
@@ -342,10 +354,22 @@ export type Database = {
       }
       get_stats_window: { Args: { months?: number }; Returns: Json }
       normalize_country: { Args: { input: string }; Returns: string }
-      refresh_age_range_stats: { Args: never; Returns: undefined }
-      refresh_all_stats: { Args: never; Returns: undefined }
-      refresh_country_stats: { Args: never; Returns: undefined }
-      refresh_sector_stats: { Args: never; Returns: undefined }
+      refresh_age_range_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      refresh_all_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      refresh_country_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      refresh_sector_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
@@ -364,12 +388,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -393,11 +417,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -418,11 +442,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -443,11 +467,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -460,11 +484,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
