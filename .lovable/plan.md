@@ -1,99 +1,64 @@
-# Acelerar 3d.ceoencamiseta.com con Cloudflare (gratis)
+# Coherencia de las estadísticas por país, sector y edad
 
-## Estado actual
+## Objetivo
+Permitir ordenar las tres D en cualquier período y explicar qué muestra representa cada cifra, sin cambiar el estilo visual ni modificar las respuestas guardadas.
 
-El sitio ya está pasando por Cloudflare (se ve `server: cloudflare` y `cf-ray` en los headers). El objetivo es afinar la configuración de Cloudflare para reducir latencia y aprovechar el edge caching, sin cambiar código ni diseño del sitio.
+## Criterios elegidos
+Como se omitieron las dos preguntas, propongo conservar los períodos disponibles y habilitar el ordenamiento de las muestras pequeñas. Se mantendrán separadas de los grupos con 30 o más respuestas, con una advertencia visible; ordenar no equivale a convertirlas en un ranking fiable.
+
+## Situación comprobada
+- Las tres páginas separan los grupos con n≥30 de los grupos pequeños.
+- La tabla compartida de muestras pequeñas fuerza el orden alfabético y no tiene controles de ordenamiento. Por eso desaparece la posibilidad de ordenar las D cuando todos los grupos quedan por debajo del umbral.
+- País no muestra la columna n en la tabla principal y cuenta todos los países; sector y edad cuentan solo los grupos con datos suficientes.
+- Sector y edad calculan los promedios con todos los grupos, pero la aclaración dice que solo muestran grupos con al menos 30 respuestas.
+- El selector ofrece trimestre y todo, mientras que el contenido prerenderizado y los datos estructurados describen un corte de 12 meses.
+- Los enlaces entre las tres páginas no conservan el período elegido.
 
 ## Cambios propuestos
 
-### 1. Verificar que el proxy naranja esté activo
+### 1. Ordenamiento en ambas tablas
+- Mantener las dos secciones: n≥30 y muestra pequeña n<30.
+- Permitir ordenar la tabla pequeña por nombre, Dinero, Desarrollo, Diversión y n, en ambos sentidos.
+- Mantenerla sin columna de promedio general y usar inicialmente orden alfabético; en edad, el orden natural de los rangos.
+- Mostrar indicador de dirección y controles que también se puedan accionar con teclado.
+- Reemplazar la explicación por: “Menos de 30 respuestas por grupo. Podés ordenar los valores para explorarlos; la muestra es insuficiente para sacar conclusiones comparativas.”
+- Mantener independientes los órdenes de las dos tablas.
 
-- En el dashboard de Cloudflare, ir a **DNS > Records**.
-- Confirmar que el registro de `3d.ceoencamiseta.com` (o el CNAME/A correspondiente) tiene la nube en color **naranja** (Proxied).
-- Si está gris (DNS only), cambiarlo a naranja. Esto es lo que activa CDN, compresión, HTTP/3 y edge cache.
+### 2. Unificar cantidades y aclaraciones
+- Añadir n a la tabla principal por país, también ordenable.
+- Usar el mismo resumen en las tres páginas: cantidad total de grupos, cantidad con n≥30 y cantidad con muestra pequeña.
+- Identificar los promedios como los del período seleccionado y del conjunto con país, sector o edad declarado, respectivamente.
+- Mostrar el total de respuestas usado en esos promedios y aclarar que incluye los grupos pequeños. No cambiar la fórmula ponderada.
+- Explicar que los totales pueden diferir porque sector y edad son opcionales.
+- Cuando solo haya muestras pequeñas, mostrar una única aclaración junto a esa tabla, no un segundo cartel que sugiera ausencia de datos.
+- Mostrar el estado “No hay respuestas en este período” únicamente cuando realmente no haya filas; no confundirlo con un error de carga.
+- Mantener el umbral y la representación del mapa, sin cambios de colores ni criterios.
 
-### 2. Activar protocolos y compresión gratuitos
+### 3. Períodos coherentes sin añadir opciones
+- Conservar los dos períodos y el valor inicial actual.
+- Verificar las funciones de cálculo para confirmar el intervalo real de cada opción antes de cambiar sus textos.
+- Si se confirma el intervalo móvil de tres meses, reemplazar “Último trimestre” por “Últimos 3 meses”; reemplazar “Todo” por “Todo el historial”.
+- Conservar la compatibilidad con enlaces que usan `periodo=trimestre`.
+- Reflejar la selección en la dirección de la página y conservarla al navegar entre país, sector y edad, también al retroceder o avanzar en el navegador.
+- No transmitir ese filtro a Comentarios ni a las páginas de detalle, que tienen otros universos.
 
-En **Speed > Optimization**:
+### 4. Distinguir la consulta interactiva del corte publicado
+- Aclarar que las páginas de detalle y el corpus para buscadores/LLMs utilizan el corte fechado de los últimos 12 meses, mientras la tabla interactiva permite consultar otros períodos.
+- Identificar claramente el corte de 12 meses al que se refieren los datos estructurados y el contenido prerenderizado, evitando presentarlo como el historial o los tres meses seleccionados.
+- Mantener el corte canónico y sus cifras, sin regenerar ni ampliar el corpus como parte de este arreglo.
 
-- **Brotli**: ON.
-- **HTTP/2**: ON.
-- **HTTP/3 (with QUIC)**: ON.
-- **Early Hints**: ON.
-- **Auto Minify** (si está disponible): activar HTML, CSS y JS. Pero primero validar que no rompa el contenido prerenderizado.
+## Detalles técnicos
+- Extender `BelowThresholdTable` con ordenamiento reutilizable y soporte de orden natural para edades.
+- Compartir la definición y lectura del período entre las tres páginas y `StatsNav`, sin reorganizar módulos ajenos a estadísticas.
+- Aplicar las mismas reglas de resumen, estados vacíos y actualización de fecha en `StatsPage`, `SectorStatsPage` y `AgeStatsPage`.
+- Revisar las consultas de lectura y las funciones de actualización de Lovable Cloud para verificar períodos y fechas. No se prevén migraciones ni cambios en registros o permisos.
 
-### 3. Configurar reglas de caché para estáticos
+## Verificación
+- Añadir pruebas pequeñas para orden ascendente/descendente, orden natural de edades, separación en el límite n=29/n=30 y compatibilidad del parámetro de período.
+- Comprobar en el navegador las tres páginas con ambos períodos, particularmente sector con solo muestras pequeñas: cada D debe cambiar el orden al pulsar su encabezado y revertirlo al pulsar otra vez.
+- Comprobar navegación entre páginas, retroceso, cantidades y ausencia de mensajes vacíos contradictorios.
+- Contrastar promedios y cantidades con los datos de lectura y verificar que no se mezclan los universos de historial, tres meses y corte publicado.
+- Comprobar que se conserva el estilo en escritorio y móvil y que no aparecen errores nuevos.
 
-Cloudflare gratuito permite **Cache Rules** (recomendado) o **Page Rules** (limitado a 1 en plan gratuito). Usar Cache Rules para cubrir todo en una sola regla:
-
-Crear una regla con condición OR:
-
-```text
-URI Path contains /assets/
-URI Path contains /fonts/
-URI Path ends with .js
-URI Path ends with .css
-URI Path ends with .woff2
-URI Path ends with .png
-URI Path ends with .svg
-URI Path ends with .ico
-URI Path ends with .txt
-URI Path ends with .xml
-```
-
-Acciones:
-
-- **Cache eligibility**: Eligible for cache
-- **Cache key**: Use origin cache headers
-- **Edge TTL**: 1 year (o Override origin: 1 year)
-- **Browser TTL**: 1 year
-
-Esto cachea en el edge de Cloudflare todos los assets con hash, fuentes, imágenes y archivos estáticos. No afecta el HTML dinámico ni las llamadas a Supabase.
-
-### 4. Cachear HTML estático con TTL corto
-
-Crear una segunda Cache Rule para rutas estáticas prerenderizadas:
-
-```text
-URI Path is one of:
-/, /origen, /metodologia, /como-citar, /datos-llm, /por-pais, /por-sector, /por-edad, /embed-docs, /test-burnout, /cambiar-de-trabajo, /cambiar-de-trabajo-a-los-40, /cambiar-de-trabajo-a-los-50, /aburrido-en-mi-trabajo-pero-pagan-bien, /burnout-o-cansancio, /cuando-renunciar-sin-otro-trabajo, /pais/*, /edad/*, /sector/*, /hallazgos/*
-```
-
-Acciones:
-
-- **Cache eligibility**: Eligible for cache
-- **Edge TTL**: 1 hour (o 4 hours)
-- **Browser TTL**: 1 hour
-
-Objetivo: acelerar el TTFB de las landings y páginas de contenido sin riesgo de que un despliegue nuevo quede stale por días.
-
-### 5. Revisar modo SSL/TLS
-
-En **SSL/TLS > Overview**:
-
-- Verificar que el modo esté en **Full (strict)** si Lovable presenta un certificado válido para el origen.
-- Si hay errores de certificado, bajar a **Full**.
-- El sitio ya envía HSTS (`strict-transport-security`), así que no es necesario activar HSTS en Cloudflare a menos que se quiera forzar includeSubDomains.
-
-### 6. Analytics y validación
-
-- Usar **Cloudflare Analytics** (gratis) para ver Cache Hit Ratio y tráfico por país.
-- Después de aplicar, verificar con `curl -I` que los assets devuelven `CF-Cache-Status: HIT` (tras el primer miss) y que el sitio sigue funcionando en el preview.
-
-### 7. Opcional: Zaraz para scripts de terceros
-
-Si luego se quiere más velocidad en la carga de GA4/Meta Pixel/X Pixel, se puede evaluar **Cloudflare Zaraz** (gratis básico) para cargar esos scripts desde el edge de Cloudflare en lugar de múltiples dominios externos. No se propone ahora para no agregar complejidad.
-
-## Qué NO se incluye
-
-- No se modifica código del proyecto.
-- No se migra el hosting a Cloudflare Pages (innecesario, ya que Lovable maneja el build y prerender).
-- No se usan Workers, R2 ni Images (opciones de pago o con límites muy bajos para este caso).
-- No se cachean las llamadas a la base de datos de Supabase (van directo a `bcokciysbyuaeodnsxas.supabase.co`, fuera de este dominio).
-
-## Resultado esperado
-
-- Menor TTFB para usuarios lejos del origen de Lovable.
-- Assets estáticos servidos desde el edge de Cloudflare con compresión Brotli.
-- Reducción de carga en el origen de Lovable.
-- Mejora en Core Web Vitals (especialmente LCP y TTFB) sin tocar el diseño.
+## Fuera de alcance
+No modificar respuestas, incorporar nuevos períodos, bajar el umbral de 30, rediseñar el mapa ni cambiar el flujo de responder las 3D.
